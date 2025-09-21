@@ -44,7 +44,10 @@ class FederacaoController extends Controller
 
     public function store(FederacaoRequest $request): RedirectResponse
     {
-        Federacao::create($request->validated());
+        $data = $request->validated();
+        $data['situacao'] = $data['situacao'] ?? 'apto';
+
+        Federacao::create($data);
 
         return redirect()
             ->route('federation.index')
@@ -66,7 +69,10 @@ class FederacaoController extends Controller
     public function update(FederacaoRequest $request, int $id): RedirectResponse
     {
         $federacao = Federacao::findOrFail($id);
-        $federacao->update($request->validated());
+        $data = $request->validated();
+        $data['situacao'] = $data['situacao'] ?? 'apto';
+
+        $federacao->update($data);
 
         return redirect()
             ->route('federation.show', $federacao->id)

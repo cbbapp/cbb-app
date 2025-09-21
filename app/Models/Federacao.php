@@ -17,6 +17,7 @@ class Federacao extends Model
         'site',
         'email',
         'telefone',
+        'situacao',
     ];
 
     // Normaliza CNPJ (apenas dígitos)

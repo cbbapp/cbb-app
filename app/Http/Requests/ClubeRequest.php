@@ -24,6 +24,7 @@ class ClubeRequest extends FormRequest
             'cidade'         => ['required','string','max:120'],
             'estado'         => ['required','string','size:2'],
             'whatsapp_admin' => ['nullable','string','max:20'],
+            'situacao'       => ['required', 'in:apto,irregular'],
 
             // 1) Máscara amigável (##.###.###/####-##)
             'cnpj' => [
@@ -49,6 +50,8 @@ class ClubeRequest extends FormRequest
             'cidade.required'         => 'A cidade é obrigatória.',
             'estado.required'         => 'O estado (UF) é obrigatório.',
             'estado.size'             => 'Use a sigla do estado (ex.: RJ, SP).',
+            'situacao.required'       => 'Informe a situação do clube.',
+            'situacao.in'             => 'Selecione uma situação válida.',
 
             'cnpj.required'           => 'O CNPJ é obrigatório.',
             'cnpj.regex'              => 'Informe o CNPJ no formato 00.000.000/0000-00.',
@@ -87,6 +90,7 @@ class ClubeRequest extends FormRequest
             'cidade'         => 'Cidade',
             'estado'         => 'Estado (UF)',
             'whatsapp_admin' => 'WhatsApp do responsável',
+            'situacao'       => 'Situação',
         ];
     }
 }

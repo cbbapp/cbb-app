@@ -2,37 +2,40 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Casts\Attribute;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Model;
 
 class Atleta extends Model
 {
     protected $table = 'atletas';
 
-    // inclui os novos campos
+    public const CATEGORIAS = ['masculino', 'feminino'];
+
     protected $fillable = [
         'nome',
         'cpf',
         'data_nascimento',
         'clube_id',
-        'situacao', // ok mesmo que a coluna ainda não exista; será ignorada
+        'categoria',
+        'situacao',
     ];
 
     protected $casts = [
         'data_nascimento' => 'date',
+        'categoria'       => 'string',
     ];
 
-    // não expor CPF em arrays/json/blades acidentalmente
+    // evita expor CPF e data de nascimento em serializacoes padrao
     protected $hidden = ['cpf', 'data_nascimento'];
 
     /**
-     * Mutator: salva CPF apenas com dígitos
+     * Mutator: salva CPF apenas com digitos
      */
     protected function cpf(): Attribute
     {
         return Attribute::make(
-            set: fn ($value) => $value ? preg_replace('/\D+/', '', $value) : null
+            set: fn ($value) => $value ? preg_replace('/\\D+/', '', $value) : null
         );
     }
 
@@ -43,7 +46,10 @@ class Atleta extends Model
     {
         return Attribute::make(
             get: function () {
-                if (!$this->data_nascimento) return null;
+                if (!$this->data_nascimento) {
+                    return null;
+                }
+
                 return Carbon::parse($this->data_nascimento)->age;
             }
         );
@@ -58,7 +64,7 @@ class Atleta extends Model
     }
 
     /**
-     * Histórico de transferências do atleta
+     * Historico de transferencias do atleta
      */
     public function transferencias()
     {

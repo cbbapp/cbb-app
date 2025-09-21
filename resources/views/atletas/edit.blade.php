@@ -1,36 +1,37 @@
-<!doctype html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <title>Editar Atleta</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <style>
-    body { font-family: Arial, sans-serif; margin: 20px; }
-    h1 { margin-bottom: 16px; }
-    .row { margin-bottom: 12px; }
-    label { display:block; font-weight: bold; margin-bottom: 4px; }
-    input[type="text"], input[type="date"] { width: 320px; max-width: 100%; padding: 6px; }
-    .hint { font-size: 12px; color: #555; }
+@extends('layouts.app')
 
-    /* Autocomplete */
-    .ac-wrapper { position: relative; width: 420px; max-width: 100%; }
-    .ac-list {
-      position: absolute; top: 100%; left: 0; right: 0;
+@section('title', 'Editar Atleta')
+
+@push('head')
+<style>
+    #page-wrapper{ font-family: Arial, sans-serif; margin: 20px; }
+    #page-wrapper h1{ margin-bottom: 16px; }
+    #page-wrapper .row{ margin-bottom: 12px; }
+    #page-wrapper label{ display:block; font-weight: bold; margin-bottom: 4px; }
+    #page-wrapper input[type="text"], #page-wrapper input[type="date"]{ width: 320px; max-width: 100%; padding: 6px; }
+    #page-wrapper .hint{ font-size: 12px; color: #555; }
+
+    #page-wrapper /* Autocomplete */
+    .ac-wrapper{ position: relative; width: 420px; max-width: 100%; }
+    #page-wrapper .ac-list{
+      #page-wrapper position: absolute; top: 100%; left: 0; right: 0;
       background: #fff; border: 1px solid #ccc; border-radius: 4px;
       max-height: 260px; overflow-y: auto; z-index: 20; margin-top: 2px;
       display: none;
     }
-    .ac-item { padding: 8px 10px; cursor: pointer; }
-    .ac-item:hover { background: #f3f4f6; }
-    .pill {
-      display: inline-block; background: #eef2ff; color: #3730a3;
+    .ac-item{ padding: 8px 10px; cursor: pointer; }
+    #page-wrapper .ac-item:hover{ background: #f3f4f6; }
+    #page-wrapper .pill{
+      #page-wrapper display: inline-block; background: #eef2ff; color: #3730a3;
       padding: 4px 8px; border-radius: 9999px; font-size: 12px; margin-top: 4px;
     }
-    .actions { margin-top: 12px; }
+    .actions{ margin-top: 12px; }
   </style>
-</head>
-<body>
-  <h1>Editar Atleta</h1>
+@endpush
+
+@section('content')
+<div id="page-wrapper" class="space-y-6">
+<h1>Editar Atleta</h1>
 
   @if (session('ok'))
     <p style="color:green">{{ session('ok') }}</p>
@@ -75,6 +76,17 @@
         value="{{ old('data_nascimento', optional($atleta->data_nascimento)->format('Y-m-d')) }}"
         required
       >
+    </div>
+
+    <div class="row">
+      <label>Categoria</label>
+      <select name="categoria" required>
+        @foreach ($categorias as $categoria)
+          <option value="{{ $categoria }}" @selected(old('categoria', $atleta->categoria ?? 'masculino') === $categoria)>
+            {{ ucfirst($categoria) }}
+          </option>
+        @endforeach
+      </select>
     </div>
 
     <div class="row">
@@ -134,8 +146,14 @@
     <a href="{{ route('athlete.index') }}">← Voltar à lista</a>
   </p>
 
-  <script>
-    // Config do usuário atual (para filtrar por federação quando NÃO for admin)
+  
+
+  {{-- Máscara de CPF + limpeza no submit --}}
+</div>
+@endsection
+
+@push('scripts')
+<script>
     const IS_ADMIN = {!! auth()->user()->hasRole('admin') ? 'true' : 'false' !!};
     const FEDERACAO_ID = {!! auth()->user()->federacao_id ? (int)auth()->user()->federacao_id : 'null' !!};
 
@@ -216,9 +234,7 @@
       });
     }
   </script>
-
-  {{-- Máscara de CPF + limpeza no submit --}}
-  <script>
+<script>
     function onlyDigits(str) {
       return (str || '').replace(/\D+/g, '');
     }
@@ -244,12 +260,10 @@
         const before = e.target.value;
         e.target.value = formatCPF(e.target.value);
 
-        // manter cursor razoavelmente na posição correta
         const diff = e.target.value.length - before.length;
         e.target.setSelectionRange(start + (diff > 0 ? 1 : 0), start + (diff > 0 ? 1 : 0));
       });
 
-      // ao carregar com valor (sem máscara), aplicamos formato
       cpfInput.value = formatCPF(cpfInput.value);
     }
 
@@ -261,5 +275,4 @@
       });
     }
   </script>
-</body>
-</html>
+@endpush

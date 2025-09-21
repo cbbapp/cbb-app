@@ -83,23 +83,23 @@ class ClubeController extends Controller
     {
         $clube = Clube::with('federacao')->findOrFail($id);
 
-        // Escopos de acesso
         $user = auth()->user();
-        if ($user->hasRole('admin')) {
-            // ok
-        } elseif ($user->hasRole('federacao')) {
-            if ((int)$clube->federacao_id !== (int)$user->federacao_id) {
-                abort(403, 'Você só pode ver clubes da sua federação.');
+        if ($user) {
+            if ($user->hasRole('admin')) {
+                // acesso total
+            } elseif ($user->hasRole('federacao')) {
+                if ((int) $clube->federacao_id !== (int) $user->federacao_id) {
+                    abort(403, 'Voce so pode ver clubes da sua federacao.');
+                }
+            } elseif ($user->hasRole('clube')) {
+                if ((int) $clube->id !== (int) $user->clube_id) {
+                    abort(403, 'Voce so pode ver seu proprio clube.');
+                }
+            } else {
+                abort(403);
             }
-        } elseif ($user->hasRole('clube')) {
-            if ((int)$clube->id !== (int)$user->clube_id) {
-                abort(403, 'Você só pode ver seu próprio clube.');
-            }
-        } else {
-            abort(403);
         }
 
-        // Agora como paginator:
         $atletas = $clube->atletas()
             ->select('id', 'nome', 'clube_id')
             ->orderBy('nome')
@@ -135,6 +135,7 @@ class ClubeController extends Controller
         $user = auth()->user();
 
         $data = $request->validated();
+        $data['situacao'] = $data['situacao'] ?? 'apto';
 
         // escopos
         if ($user->hasRole('admin')) {
@@ -183,6 +184,7 @@ class ClubeController extends Controller
         $clube = Clube::findOrFail($id);
 
         $data = $request->validated();
+        $data['situacao'] = $data['situacao'] ?? 'apto';
 
         // salva só os dígitos no banco
         $data['cnpj'] = $data['cnpj_digits'];

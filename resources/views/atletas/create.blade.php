@@ -1,179 +1,192 @@
-{{-- resources/views/atletas/create.blade.php --}}
-<!doctype html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <title>Cadastrar Atleta</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+@extends('layouts.app')
 
-  <style>
-    body { font-family: Arial, sans-serif; margin: 20px; }
-    h1 { margin-bottom: 16px; }
-    .row { margin-top: 10px; }
-    label { display:block; font-weight: 600; margin-bottom: 4px; }
-    input[type="text"], input[type="date"] { width: 320px; max-width: 100%; padding: 6px; }
-    .hint { font-size: 12px; color:#555; }
+@section('title', 'Cadastrar Atleta')
 
-    /* Autocomplete */
-    .ac-wrapper { position: relative; width: 420px; max-width: 100%; }
-    .ac-list {
-      position: absolute; top: 100%; left: 0; right: 0;
-      background: #fff; border: 1px solid #ccc; border-radius: 4px;
-      max-height: 260px; overflow-y: auto; z-index: 20; margin-top: 2px;
-      display: none;
-    }
-    .ac-item { padding: 8px 10px; cursor: pointer; }
-    .ac-item:hover { background: #f3f4f6; }
-    .pill {
-      display: inline-block; background: #eef2ff; color: #3730a3;
-      padding: 4px 8px; border-radius: 9999px; font-size: 12px; margin-top: 4px;
-    }
-
-    .actions { margin-top: 14px; }
-    .actions button, .actions a { margin-right: 8px; }
-  </style>
-</head>
-<body>
-  <h1>Cadastrar Atleta</h1>
-
-  @if (session('ok'))
-    <p style="color:green">{{ session('ok') }}</p>
-  @endif
-
-  @if ($errors->any())
-    <div style="color:red">
-      @foreach ($errors->all() as $e)
-        <div>{{ $e }}</div>
-      @endforeach
-    </div>
-  @endif
-
-  <form id="form-atleta-create" method="POST" action="{{ route('athlete.store') }}">
-    @csrf
-
-    {{-- Nome --}}
-    <div class="row">
-      <label>Nome do atleta</label>
-      <input type="text" name="nome" value="{{ old('nome') }}" required>
-    </div>
-
-    {{-- CPF --}}
-    <div class="row">
-      <label>CPF</label>
-      <input
-        type="text"
-        id="cpf"
-        name="cpf"
-        inputmode="numeric"
-        maxlength="14" {{-- 000.000.000-00 --}}
-        value="{{ old('cpf') }}"
-        required
-      >
-      <div class="hint">Digite os números; a máscara será aplicada automaticamente.</div>
-    </div>
-
-    {{-- Data de nascimento (usada internamente; não é exibida na ficha) --}}
-    <div class="row">
-      <label>Data de Nascimento</label>
-      <input
-        type="date"
-        name="data_nascimento"
-        value="{{ old('data_nascimento') }}"
-        required
-      >
-    </div>
-
-    {{-- ======================== CLUBE (AJAX) ======================== --}}
-    @if(auth()->user()->hasRole('clube') && $clubes->count() === 1)
-      {{-- Clube fixo para usuário "clube" --}}
-      @php $c = $clubes->first(); @endphp
-      <div class="row">
-        <label>Clube</label>
-        <div class="pill">
-          {{ $c->nome }} ({{ $c->federacao->sigla ?? $c->federacao->nome ?? '-' }})
-        </div>
-        <input type="hidden" name="clube_id" value="{{ $c->id }}">
-      </div>
-    @else
-      {{-- Busca de clube por nome (admin / federação / clube sem amarração única) --}}
-      <div class="row">
-        <label>Clube</label>
-
-        {{-- Hidden real enviado no POST --}}
-        <input type="hidden" id="clube_id" name="clube_id" value="{{ old('clube_id') }}">
-
-        {{-- Campo de busca/autocomplete --}}
-        <div class="ac-wrapper">
-          <input
-            type="text"
-            id="clube_busca"
-            placeholder="Digite o nome do clube para buscar..."
-            autocomplete="off"
-            aria-autocomplete="list"
-            aria-expanded="false"
-            aria-controls="ac-list"
-            value=""
-          >
-          <div id="ac-list" class="ac-list" role="listbox"></div>
+@section('content')
+<div class="space-y-8">
+    <section class="card-panel space-y-6">
+        <div class="space-y-2">
+            <span class="tag-pill">Cadastro oficial</span>
+            <div>
+                <h1 class="text-3xl font-semibold text-slate-900">Cadastrar atleta</h1>
+                <p class="muted-text">Preencha os dados do atleta para registro nacional homologado pela LBZP em parceria com a CBB.</p>
+            </div>
         </div>
 
-        <div class="hint">
-          Comece a digitar para buscar. Clique em um resultado para selecionar o clube.
-        </div>
-      </div>
-    @endif
-    {{-- ====================== FIM CLUBE (AJAX) ====================== --}}
+        @if (session('ok'))
+            <div class="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{{ session('ok') }}</div>
+        @endif
 
-    <div class="actions">
-      <button type="submit">Salvar</button>
-      <a href="{{ route('athlete.index') }}">Cancelar</a>
+        @if ($errors->any())
+            <div class="space-y-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+                @foreach ($errors->all() as $e)
+                    <div>{{ $e }}</div>
+                @endforeach
+            </div>
+        @endif
+
+        <form id="form-atleta-create" method="POST" action="{{ route('athlete.store') }}" class="space-y-6">
+            @csrf
+
+            <div class="form-grid">
+                <div class="space-y-2">
+                    <label for="nome">Nome do atleta</label>
+                    <input type="text" id="nome" name="nome" value="{{ old('nome') }}" required>
+                </div>
+
+                <div class="space-y-2">
+                    <label for="cpf">CPF</label>
+                    <input
+                        type="text"
+                        id="cpf"
+                        name="cpf"
+                        inputmode="numeric"
+                        maxlength="14"
+                        value="{{ old('cpf') }}"
+                        required
+                    >
+                    <p class="text-xs text-slate-500">Digite os numeros; a mascara sera aplicada automaticamente.</p>
+                </div>
+
+                <div class="space-y-2">
+                    <label for="data_nascimento">Data de nascimento</label>
+                    <input
+                        type="date"
+                        id="data_nascimento"
+                        name="data_nascimento"
+                        value="{{ old('data_nascimento') }}"
+                        required
+                    >
+                </div>
+
+                <div class="space-y-2">
+                    <label for="categoria">Categoria</label>
+                    <select id="categoria" name="categoria" required>
+                        @foreach ($categorias as $categoria)
+                            <option value="{{ $categoria }}" @selected(old('categoria', 'masculino') === $categoria)>
+                                {{ ucfirst($categoria) }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+
+            @if(auth()->user()->hasRole('clube') && $clubes->count() === 1)
+                @php $c = $clubes->first(); @endphp
+                <div class="space-y-2">
+                    <label>Clube</label>
+                    <div class="inline-flex items-center gap-2 rounded-full bg-brasilYellow/10 px-4 py-2 text-sm font-medium text-brasilBlue">
+                        {{ $c->nome }} ({{ $c->federacao->sigla ?? $c->federacao->nome ?? '-' }})
+                    </div>
+                    <input type="hidden" name="clube_id" value="{{ $c->id }}">
+                </div>
+            @else
+                <div class="space-y-3">
+                    <label for="clube_busca">Clube</label>
+                    <input type="hidden" id="clube_id" name="clube_id" value="{{ old('clube_id') }}">
+                    <div id="clube_busca_wrapper" class="relative">
+                        <input
+                            type="text"
+                            id="clube_busca"
+                            placeholder="Digite o nome do clube para buscar..."
+                            autocomplete="off"
+                            aria-autocomplete="list"
+                            aria-expanded="false"
+                            aria-controls="ac-list"
+                        >
+                        <div id="ac-list" class="absolute left-0 right-0 top-full z-20 mt-2 hidden max-h-64 overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-soft" role="listbox"></div>
+                    </div>
+                </div>
+            @endif
+
+            <fieldset class="space-y-4">
+                <legend class="text-sm font-semibold text-slate-600 uppercase tracking-[0.2em]">Endereco</legend>
+                <div class="form-grid">
+                    <div class="space-y-2">
+                        <label for="endereco">Endereco</label>
+                        <input type="text" id="endereco" name="endereco" value="{{ old('endereco') }}">
+                    </div>
+                    <div class="space-y-2">
+                        <label for="numero">Numero</label>
+                        <input type="text" id="numero" name="numero" value="{{ old('numero') }}">
+                    </div>
+                    <div class="space-y-2">
+                        <label for="bairro">Bairro</label>
+                        <input type="text" id="bairro" name="bairro" value="{{ old('bairro') }}">
+                    </div>
+                    <div class="space-y-2">
+                        <label for="cidade">Cidade</label>
+                        <input type="text" id="cidade" name="cidade" value="{{ old('cidade') }}">
+                    </div>
+                    <div class="space-y-2">
+                        <label for="estado">Estado</label>
+                        <input type="text" id="estado" name="estado" value="{{ old('estado') }}">
+                    </div>
+                    <div class="space-y-2">
+                        <label for="cep">CEP</label>
+                        <input type="text" id="cep" name="cep" value="{{ old('cep') }}">
+                    </div>
+                </div>
+            </fieldset>
+
+            <div class="flex flex-wrap items-center gap-3">
+                <button type="submit" class="btn-primary">Salvar atleta</button>
+                <a href="{{ route('athlete.index') }}" class="btn-secondary">Cancelar</a>
+            </div>
+        </form>
+    </section>
+
+    <div>
+        <a href="{{ route('athlete.index') }}" class="layout-anchor">← Voltar à lista</a>
     </div>
-  </form>
+</div>
+@endsection
 
-  <p style="margin-top:16px;">
-    <a href="{{ route('athlete.index') }}">← Voltar à lista</a>
-  </p>
-
-  @if(!(auth()->user()->hasRole('clube') && $clubes->count() === 1))
-  <script>
-    // Config do usuário atual (para filtrar por federação quando NÃO for admin)
+@push('scripts')
+@if(!(auth()->user()->hasRole('clube') && $clubes->count() === 1))
+<script>
     const IS_ADMIN = {!! auth()->user()->hasRole('admin') ? 'true' : 'false' !!};
     const FEDERACAO_ID = {!! auth()->user()->federacao_id ? (int)auth()->user()->federacao_id : 'null' !!};
 
     const input = document.getElementById('clube_busca');
     const list  = document.getElementById('ac-list');
     const hiddenId = document.getElementById('clube_id');
+    const wrapper = document.getElementById('clube_busca_wrapper');
 
     let debounceTimer = null;
 
     function hideList() {
-      list.style.display = 'none';
-      input && input.setAttribute('aria-expanded', 'false');
+      if (!list) return;
+      list.classList.add('hidden');
+      if (input) input.setAttribute('aria-expanded', 'false');
     }
 
     function showList() {
-      list.style.display = 'block';
-      input && input.setAttribute('aria-expanded', 'true');
+      if (!list) return;
+      list.classList.remove('hidden');
+      if (input) input.setAttribute('aria-expanded', 'true');
     }
 
     function renderResults(items) {
+      if (!list) return;
       list.innerHTML = '';
       if (!items || !items.length) {
         hideList();
         return;
       }
       items.forEach(it => {
-        const div = document.createElement('div');
-        div.className = 'ac-item';
+        const option = document.createElement('button');
+        option.type = 'button';
+        option.className = 'block w-full px-4 py-2 text-left text-sm text-slate-600 hover:bg-slate-50';
         const fed = it.federacao_nome ? ` (${it.federacao_nome})` : '';
-        div.textContent = `${it.nome}${fed}`;
-        div.setAttribute('role', 'option');
-        div.onclick = () => {
-          hiddenId.value = it.id;
-          input.value = `${it.nome}${fed}`;
+        option.textContent = `${it.nome}${fed}`;
+        option.setAttribute('role', 'option');
+        option.onclick = () => {
+          if (hiddenId) hiddenId.value = it.id;
+          if (input) input.value = `${it.nome}${fed}`;
           hideList();
         };
-        list.appendChild(div);
+        list.appendChild(option);
       });
       showList();
     }
@@ -204,23 +217,20 @@
         debounceTimer = setTimeout(() => buscarClubes(input.value), 220);
       });
 
-      // Fecha a lista ao clicar fora
       document.addEventListener('click', (ev) => {
-        if (!ev.target.closest('.ac-wrapper')) {
+        if (!wrapper || !wrapper.contains(ev.target)) {
           hideList();
         }
       });
 
-      // Fecha a lista ao pressionar ESC
       input.addEventListener('keydown', (ev) => {
         if (ev.key === 'Escape') hideList();
       });
     }
-  </script>
-  @endif
+</script>
+@endif
 
-  {{-- Máscara de CPF + limpeza no submit --}}
-  <script>
+<script>
     function onlyDigits(str) {
       return (str || '').replace(/\D+/g, '');
     }
@@ -240,28 +250,23 @@
 
     const cpfInput = document.getElementById('cpf');
     if (cpfInput) {
-      // aplica máscara enquanto digita
       cpfInput.addEventListener('input', (e) => {
-        const start = e.target.selectionStart;
+        const start = e.target.selectionStart ?? 0;
         const before = e.target.value;
         e.target.value = formatCPF(e.target.value);
-
-        // tentativa simples de manter o cursor em posição confortável
         const diff = e.target.value.length - before.length;
-        e.target.setSelectionRange(start + (diff > 0 ? 1 : 0), start + (diff > 0 ? 1 : 0));
+        const nextPos = diff > 0 ? start + 1 : start;
+        e.target.setSelectionRange(nextPos, nextPos);
       });
 
-      // ao carregar com old('cpf') sem máscara, aplicamos máscara
       cpfInput.value = formatCPF(cpfInput.value);
     }
 
-    // no submit, envia apenas dígitos para passar no size:11 do backend
     const formCreate = document.getElementById('form-atleta-create');
     if (formCreate) {
       formCreate.addEventListener('submit', () => {
         if (cpfInput) cpfInput.value = onlyDigits(cpfInput.value);
       });
     }
-  </script>
-</body>
-</html>
+</script>
+@endpush

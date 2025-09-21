@@ -1,12 +1,10 @@
-<!doctype html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <title>Transferências pendentes</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-</head>
-<body>
-  <h1>Transferências pendentes</h1>
+@extends('layouts.app')
+
+@section('title', 'Transferências pendentes')
+
+@section('content')
+<div id="page-wrapper" class="space-y-6">
+<h1>Transferências pendentes</h1>
 
   @if (session('ok'))
     <p style="color:green">{{ session('ok') }}</p>
@@ -62,5 +60,5 @@
       {{ $pendentes->links() }}
     </div>
   @endif
-</body>
-</html>
+</div>
+@endsection

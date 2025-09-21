@@ -1,17 +1,18 @@
-<!doctype html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <title>Cadastrar Clube</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <style>
-    body { font-family: Arial, sans-serif; margin: 20px; }
-    label { font-weight: bold; }
-    .row { margin-top: 10px; }
+@extends('layouts.app')
+
+@section('title', 'Cadastrar Clube')
+
+@push('head')
+<style>
+    #page-wrapper{ font-family: Arial, sans-serif; margin: 20px; }
+    #page-wrapper label{ font-weight: bold; }
+    #page-wrapper .row{ margin-top: 10px; }
   </style>
-</head>
-<body>
-  <h1>Cadastrar Clube</h1>
+@endpush
+
+@section('content')
+<div id="page-wrapper" class="space-y-6">
+<h1>Cadastrar Clube</h1>
 
   @if (session('ok'))
     <p style="color:green">{{ session('ok') }}</p>
@@ -34,12 +35,12 @@
     </div>
 
     <div class="row">
-      <label>Federação:</label><br>
+      <label>FederaÃ§Ã£o:</label><br>
       <select name="federacao_id" required @if(auth()->user()->hasRole('federacao')) readonly disabled @endif>
         <option value="">Selecione...</option>
         @foreach ($federacoes as $f)
           <option value="{{ $f->id }}" @selected(old('federacao_id')==$f->id)>
-            {{ $f->sigla }} — {{ $f->nome }}
+            {{ $f->sigla }} â€” {{ $f->nome }}
           </option>
         @endforeach
       </select>
@@ -66,7 +67,15 @@
     </div>
 
     <div class="row">
-      <label>WhatsApp do responsável (apenas admin visualiza na ficha):</label><br>
+      <label>SituaÃ§Ã£o:</label><br>
+      <select name="situacao" required>
+        <option value="apto" @selected(old('situacao', 'apto') === 'apto')>Apto</option>
+        <option value="irregular" @selected(old('situacao', 'apto') === 'irregular')>Irregular</option>
+      </select>
+    </div>
+
+    <div class="row">
+      <label>WhatsApp do responsÃ¡vel (apenas admin visualiza na ficha):</label><br>
       <input type="text" name="whatsapp_admin" id="whatsapp_admin" maxlength="16" value="{{ old('whatsapp_admin') }}" placeholder="(11) 91234-5678">
     </div>
 
@@ -75,8 +84,11 @@
       <a href="{{ route('club.index') }}">Cancelar</a>
     </div>
   </form>
+</div>
+@endsection
 
-  <script>
+@push('scripts')
+<script>
     function maskCNPJ(v) {
       v = v.replace(/\D/g,"");
       v = v.replace(/^(\d{2})(\d)/,"$1.$2");
@@ -101,5 +113,4 @@
       if (wa) wa.addEventListener('input', function(){ this.value = maskPhoneBR(this.value); });
     });
   </script>
-</body>
-</html>
+@endpush

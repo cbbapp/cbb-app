@@ -29,6 +29,7 @@ class FederacaoRequest extends FormRequest
             'cidade'   => ['nullable', 'string', 'max:120'],
             'estado'   => ['nullable', 'string', 'max:2'],
             'site'     => ['nullable', 'string', 'max:255'],
+            'situacao' => ['required', 'in:apto,irregular'],
 
             // 1) Máscara para UX
             'cnpj' => [
@@ -51,6 +52,8 @@ class FederacaoRequest extends FormRequest
             'nome.required'       => 'O campo Nome da Entidade é obrigatório.',
             'sigla.required'      => 'O campo Sigla é obrigatório.',
             'presidente.required' => 'O campo Presidente é obrigatório.',
+            'situacao.required'   => 'Informe a situação da federação.',
+            'situacao.in'         => 'Selecione uma situação válida.',
 
             'cnpj.required'       => 'O CNPJ é obrigatório.',
             'cnpj.regex'          => 'Informe o CNPJ no formato 00.000.000/0000-00.',
@@ -94,6 +97,7 @@ class FederacaoRequest extends FormRequest
             'cidade'      => 'Cidade',
             'estado'      => 'Estado (UF)',
             'site'        => 'Site',
+            'situacao'    => 'Situação',
         ];
     }
 }

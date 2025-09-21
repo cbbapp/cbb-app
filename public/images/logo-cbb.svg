@@ -1,0 +1,13 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 320">
+  <defs>
+    <linearGradient id="shield" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0%" stop-color="#0f5132" />
+      <stop offset="100%" stop-color="#0b3d91" />
+    </linearGradient>
+  </defs>
+  <path d="M140 10 L260 70 L230 230 L140 310 L50 230 L20 70 Z" fill="#f4ba1b" stroke="#0f5132" stroke-width="12" />
+  <path d="M140 40 L230 90 L210 210 L140 270 L70 210 L50 90 Z" fill="url(#shield)" />
+  <text x="140" y="90" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="48" font-weight="700" fill="#102a43">CBB</text>
+  <path d="M90 140 C120 120 200 120 220 160 L170 200 L150 190 L120 210 Z" fill="#f4ba1b" opacity="0.85" />
+  <circle cx="190" cy="160" r="18" fill="#123560" />
+</svg>

@@ -1,19 +1,20 @@
-<!doctype html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <title>Editar Federação</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <style>
-    body { font-family: Arial, sans-serif; margin:20px; }
-    .row { margin-bottom: 10px; }
-    label { display:block; font-weight:600; margin-bottom:4px; }
-    input[type="text"], input[type="email"], input[type="url"] { width:360px; max-width:100%; padding:6px; }
-    .hint { font-size:12px; color:#555; }
+@extends('layouts.app')
+
+@section('title', 'Editar Federação')
+
+@push('head')
+<style>
+    #page-wrapper{ font-family: Arial, sans-serif; margin:20px; }
+    #page-wrapper .row{ margin-bottom: 10px; }
+    #page-wrapper label{ display:block; font-weight:600; margin-bottom:4px; }
+    #page-wrapper input[type="text"], #page-wrapper input[type="email"], #page-wrapper input[type="url"]{ width:360px; max-width:100%; padding:6px; }
+    #page-wrapper .hint{ font-size:12px; color:#555; }
   </style>
-</head>
-<body>
-  <h1>Editar Federação</h1>
+@endpush
+
+@section('content')
+<div id="page-wrapper" class="space-y-6">
+<h1>Editar Federação</h1>
 
   @if ($errors->any())
     <div style="color:red">
@@ -61,8 +62,11 @@
     </div>
 
     <div class="row">
-      <label>Telefone (opcional)</label>
-      <input type="text" name="telefone" value="{{ old('telefone', $federacao->telefone) }}">
+      <label>Situação:</label>
+      <select name="situacao" required>
+        <option value="apto" @selected(old('situacao', $federacao->situacao) === 'apto')>Apto</option>
+        <option value="irregular" @selected(old('situacao', $federacao->situacao) === 'irregular')>Irregular</option>
+      </select>
     </div>
 
     <div class="row">
@@ -70,8 +74,11 @@
       <a href="{{ route('federation.show', $federacao->id) }}">Cancelar</a>
     </div>
   </form>
+</div>
+@endsection
 
-  <script>
+@push('scripts')
+<script>
     // Máscara simples do CNPJ (##.###.###/####-##)
     const cnpj = document.getElementById('cnpj');
     if (cnpj) {
@@ -93,5 +100,4 @@
       cnpj.value = mask(cnpj.value);
     }
   </script>
-</body>
-</html>
+@endpush

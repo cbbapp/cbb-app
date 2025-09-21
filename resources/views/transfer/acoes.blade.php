@@ -1,12 +1,10 @@
-<!doctype html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <title>Ações da transferência #{{ $t->id }}</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-</head>
-<body>
-  <h1>Transferência #{{ $t->id }}</h1>
+@extends('layouts.app')
+
+@section('title', 'Ações da transferência #{{ $t->id }}')
+
+@section('content')
+<div id="page-wrapper" class="space-y-6">
+<h1>Transferência #{{ $t->id }}</h1>
 
   @if (session('ok'))
     <p style="color:green">{{ session('ok') }}</p>
@@ -106,5 +104,5 @@
   <p style="margin-top:16px;">
     <a href="{{ route('transfer.index.pendentes') }}">← voltar para lista</a>
   </p>
-</body>
-</html>
+</div>
+@endsection

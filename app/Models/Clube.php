@@ -16,6 +16,7 @@ class Clube extends Model
         'cidade',
         'estado',
         'whatsapp_admin',
+        'situacao',
     ];
 
     protected $casts = [

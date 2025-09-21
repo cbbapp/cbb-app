@@ -1,25 +1,25 @@
-<!doctype html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <title>Logs de Auditoria — Transferências</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+@extends('layouts.app')
 
-  <style>
-    body { font-family: Arial, sans-serif; }
-    table { border-collapse: collapse; width: 100%; }
-    th, td { border: 1px solid #ccc; padding: 8px; font-size: 14px; }
-    th { background: #f4f4f4; text-align: left; }
-    .badge { padding: 2px 6px; border-radius: 4px; font-size: 12px; }
-    .b-pendente { background: #ffe9a3; }
-    .b-aprovada { background: #c7f5d9; }
-    .b-rejeitada { background: #f8c7c7; }
-    .filters { margin: 12px 0; }
-    .filters label { margin-right: 6px; }
+@section('title', 'Logs de Auditoria — Transferências')
+
+@push('head')
+<style>
+    #page-wrapper{ font-family: Arial, sans-serif; }
+    #page-wrapper table{ border-collapse: collapse; width: 100%; }
+    #page-wrapper th, #page-wrapper td{ border: 1px solid #ccc; padding: 8px; font-size: 14px; }
+    #page-wrapper th{ background: #f4f4f4; text-align: left; }
+    #page-wrapper .badge{ padding: 2px 6px; border-radius: 4px; font-size: 12px; }
+    #page-wrapper .b-pendente{ background: #ffe9a3; }
+    #page-wrapper .b-aprovada{ background: #c7f5d9; }
+    #page-wrapper .b-rejeitada{ background: #f8c7c7; }
+    #page-wrapper .filters{ margin: 12px 0; }
+    #page-wrapper .filters label{ margin-right: 6px; }
   </style>
-</head>
-<body>
-  <h1>Logs de Auditoria — Transferências</h1>
+@endpush
+
+@section('content')
+<div id="page-wrapper" class="space-y-6">
+<h1>Logs de Auditoria — Transferências</h1>
   <p>Exibindo as últimas 200 operações (aprovadas, rejeitadas e pendentes).</p>
 
   {{-- Filtros simples (opcionais) --}}
@@ -103,5 +103,5 @@
   <p style="margin-top:16px;">
     <a href="{{ route('transfer.index.pendentes') }}">← voltar para pendentes</a>
   </p>
-</body>
-</html>
+</div>
+@endsection
